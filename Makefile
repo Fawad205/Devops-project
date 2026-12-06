@@ -19,7 +19,7 @@ SOURCES := $(wildcard $(SRC_DIR)/*.md)
 OUTPUTS :=$(patsubst $(SRC_DIR)/%.md,$(OUT_DIR)/%.html,$(SOURCES))
 
 # TODO 3: list every action target here so make never mistakes one for a file.
-.PHONY: all check build test clean ci deps package
+.PHONY: all check build test clean ci deps package serve
 
 # The first target in the file is what a bare `make` runs.
 all: test
@@ -61,6 +61,9 @@ build: $(OUTPUTS)
 test: build ## run the test suite against what was built
 	@npm test --silent
 # TODO 7: clean — remove $(OUT_DIR) entirely.
+serve: build ## run the site as a service (settings from the environment)
+	node tools/server.js
+
 clean:
 	rm -rf $(OUT_DIR) coverage *.tgz
 package: test ## produce the versioned artifact
