@@ -122,5 +122,5 @@ function main(env = process.env, exit = (code) => process.exit(code),
 }
 
 if (require.main === module) {
-  main();
+  void main();
 }
