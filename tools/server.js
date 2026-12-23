@@ -89,31 +89,38 @@ function shutdown(server, signal, counter) {
   });
 }
  
-module.exports = { createServer, start, shutdown };
+module.exports = { createServer, start, shutdown, main };
  
-if (require.main === module) {
+function main(env = process.env, exit = (code) => process.exit(code),
+  makeCounter = (dbUrl) => {
+    const { Pool } = require('pg');
+    return visitCounter(new Pool({ connectionString: dbUrl }));
+  }) {
   let config;
   try {
-    config = loadConfig();
+    config = loadConfig(env);
   } catch (err) {
     console.error(err.message);
-    process.exit(1);
+    exit(1);
+    return Promise.resolve(null);
   }
-  let counter = null;
-  if (config.dbUrl) {
-    const { Pool } = require('pg');
-    counter = visitCounter(new Pool({ connectionString: config.dbUrl }));
-  }
+  const counter = config.dbUrl ? makeCounter(config.dbUrl) : null;
   // Fail fast: no database at start-up means exit 1, not a half-working app.
-  Promise.resolve(counter && counter.init()).then(() => {
+  return Promise.resolve(counter && counter.init()).then(() => {
     const server = start(config, counter);
     process.on('SIGTERM', () => shutdown(server, 'SIGTERM', counter));
     process.on('SIGINT', () => shutdown(server, 'SIGINT', counter));
+    return server;
   }, (err) => {
     // "localhost" means two addresses (::1 and 127.0.0.1), so a refusal
     // arrives as one AggregateError holding an error for each.
     const why = err.errors ? err.errors.map((e) => e.message).join(', ') : err.message;
     console.error(`cannot reach the database: ${why}`);
-    process.exit(1);
+    exit(1);
+    return null;
   });
+}
+
+if (require.main === module) {
+  main();
 }
