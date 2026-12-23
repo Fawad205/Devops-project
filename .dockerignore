@@ -1,1 +1,7 @@
-node_modulesnoutncoveragen*.tgzn.gitn.githubn
+node_modules
+out
+coverage
+*.tgz
+.git
+.github
+.env
