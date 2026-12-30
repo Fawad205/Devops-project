@@ -94,7 +94,14 @@ module.exports = { createServer, start, shutdown, main };
 function main(env = process.env, exit = (code) => process.exit(code),
   makeCounter = (dbUrl) => {
     const { Pool } = require('pg');
-    return visitCounter(new Pool({ connectionString: dbUrl }));
+    const pool = new Pool({ connectionString: dbUrl });
+
+    pool.on('error', (err) => log({
+  	msg: 'database connection lost',
+  	error: err.message
+	}));
+
+    return visitCounter(pool);
   }) {
   let config;
   try {
