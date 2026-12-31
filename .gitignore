@@ -13,4 +13,5 @@ node_modules/
 out/
 *.tgz
 coverage/
-.env
+.env*
+!.env.example
