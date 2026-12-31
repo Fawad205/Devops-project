@@ -44,7 +44,9 @@ function createServer(config, counter) {
       fs.readdir(config.siteDir, (err, names) => {
         const pages = (names || []).filter((n) => n.endsWith('.html'));
         const links = pages.map((p) => `<p><a href="/${p}">${p}</a></p>`);
-        sendHtml(res, links.join('\n'));
+        const banner = config.banner
+          ? `<p><strong>${escapeHtml(config.banner)}</strong></p>\n` : '';
+        sendHtml(res, banner + links.join('\n'));
       });
       return;
     }
@@ -61,6 +63,11 @@ function createServer(config, counter) {
   });
 }
  
+// The banner is text from the environment, so "<" must not become a tag.
+function escapeHtml(text) {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+}
+
 function sendHtml(res, body) {
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
   res.end(body);
